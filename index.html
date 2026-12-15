@@ -515,6 +515,22 @@ footer{background:var(--black);overflow:hidden;
 .ig-float:hover{transform:translateY(-3px);background:var(--gold-bright)}
 @media(max-width:640px){.ig-float{right:16px;padding:15px 22px}}
 
+/* botón de sonido de cámara */
+.sound-toggle{position:fixed;left:22px;z-index:110;display:inline-flex;align-items:center;gap:9px;
+  bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  min-height:50px;padding:13px 20px;border-radius:999px;
+  background:rgba(10,10,11,.72);backdrop-filter:blur(10px);
+  border:1px solid rgba(200,162,77,.55);color:var(--gold-bright);
+  font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:0 24px 48px -16px rgba(0,0,0,.75);transition:.3s}
+.sound-toggle:hover{border-color:var(--gold-bright);transform:translateY(-2px)}
+.sound-toggle svg{flex:none}
+.sound-toggle .slash{display:none}
+.sound-toggle.off{color:var(--faint);border-color:rgba(246,244,239,.3)}
+.sound-toggle.off .waves{display:none}
+.sound-toggle.off .slash{display:block}
+@media(max-width:640px){.sound-toggle{left:16px;padding:12px 17px}}
+
 /* ---------- VISOR DE FOTOS ---------- */
 .lightbox{position:fixed;inset:0;z-index:160;background:#060607;display:none;flex-direction:column;color:#fff}
 .lightbox.open{display:flex;animation:lbIn .4s var(--ease-out)}
@@ -1088,6 +1104,11 @@ h1,h2,h3,h4,p,strong,small,a,button,span{overflow-wrap:break-word}
   Ver mi Instagram
 </a>
 
+<button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Silenciar el sonido de cámara">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path class="waves" d="M14.5 9.5a4 4 0 0 1 0 5"/><path class="waves" d="M17 7a7.5 7.5 0 0 1 0 10"/><line class="slash" x1="15" y1="9.5" x2="20" y2="14.5"/><line class="slash" x1="20" y1="9.5" x2="15" y2="14.5"/></svg>
+  <span>Sonido</span>
+</button>
+
 <!-- VISOR DE FOTOS -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
   <div class="lb-head">
@@ -1108,6 +1129,107 @@ h1,h2,h3,h4,p,strong,small,a,button,span{overflow-wrap:break-word}
 
 <script>
 var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ----- sonido de obturador de cámara, como el de la intro -----
+   Suena cada vez que cambian las fotos: el pase de la portada, al abrir
+   un álbum y al pasar de foto en el visor. El navegador solo permite
+   sonido después del primer toque, así que se activa solo en cuanto
+   el visitante toca cualquier parte de la página. */
+var soundOn = true;
+var audioCtx = null;
+var shutterPending = false;
+
+function ensureAudio(){
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { audioCtx = new AC(); } catch (e) { return null; }
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function shutterNow(ctx){
+  var t = ctx.currentTime;
+  var master = ctx.createGain();
+  master.gain.value = 0.9;
+  var comp = ctx.createDynamicsCompressor();
+  master.connect(comp);
+  comp.connect(ctx.destination);
+
+  function noiseBurst(at, dur, freq, q, gain){
+    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    }
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    var bp = ctx.createBiquadFilter();
+    bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q;
+    var hp = ctx.createBiquadFilter();
+    hp.type = "highpass"; hp.frequency.value = 900;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(gain, at);
+    g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+    src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(master);
+    src.start(at);
+  }
+  function thump(at, gain){
+    var o = ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(210, at);
+    o.frequency.exponentialRampToValueAtTime(72, at + 0.07);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(gain, at);
+    g.gain.exponentialRampToValueAtTime(0.001, at + 0.09);
+    o.connect(g); g.connect(master);
+    o.start(at); o.stop(at + 0.1);
+  }
+  /* primer clic: espejo y primera cortinilla */
+  noiseBurst(t, 0.045, 3200, 0.8, 0.9);
+  noiseBurst(t, 0.03, 1500, 2.5, 0.5);
+  thump(t, 0.35);
+  /* segundo clic: segunda cortinilla */
+  noiseBurst(t + 0.095, 0.06, 2400, 0.8, 1.0);
+  noiseBurst(t + 0.095, 0.04, 1100, 2.5, 0.55);
+  thump(t + 0.095, 0.45);
+}
+
+function playShutter(){
+  if (!soundOn || !audioCtx) return;
+  if (audioCtx.state !== "running") {
+    if (shutterPending) return;
+    shutterPending = true;
+    audioCtx.resume().then(function(){
+      shutterPending = false;
+      if (soundOn && audioCtx.state === "running") shutterNow(audioCtx);
+    }).catch(function(){ shutterPending = false; });
+    return;
+  }
+  shutterNow(audioCtx);
+}
+
+/* el primer toque en cualquier parte despierta el sonido */
+window.addEventListener("pointerdown", ensureAudio, {passive:true});
+window.addEventListener("keydown", ensureAudio);
+
+/* botón para activar o silenciar el sonido */
+var soundToggle = document.getElementById("soundToggle");
+function paintSoundToggle(){
+  soundToggle.classList.toggle("off", !soundOn);
+  soundToggle.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  soundToggle.setAttribute("aria-label", soundOn
+    ? "Silenciar el sonido de cámara"
+    : "Activar el sonido de cámara");
+}
+soundToggle.addEventListener("click", function(){
+  soundOn = !soundOn;
+  paintSoundToggle();
+  if (soundOn) { ensureAudio(); playShutter(); }
+});
+paintSoundToggle();
 
 /* Cada álbum contiene un solo tipo de fotografía */
 var CATEGORIES = [
@@ -1223,6 +1345,7 @@ function renderGallery(){
 function openAlbum(id, scroll, btn){
   var c = catById(id);
   if (!c) return;
+  playShutter();
   currentAlbum = c;
   visible = photosOf(id);
   if (btn) lastAlbumBtn = btn;
@@ -1255,6 +1378,7 @@ function openAlbum(id, scroll, btn){
 }
 
 function closeAlbum(scroll){
+  playShutter();
   currentAlbum = null;
   visible = [];
   albumViewEl.hidden = true;
@@ -1286,6 +1410,7 @@ var lbThumbs = document.getElementById("lbThumbs");
 var lbIndex = 0, lastFocus = null;
 
 function showPhoto(){
+  playShutter();
   var p = visible[lbIndex];
   lbImg.classList.remove("swap");
   void lbImg.offsetWidth;
@@ -1406,6 +1531,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".chapter"), function(ch)
     slides[idx].classList.add("on");
     slides[idx].removeAttribute("aria-hidden");
     dots[idx].classList.add("on");
+    playShutter();
     var s = slides[idx], token = ++swapToken;
     caption.classList.add("swap");
     setTimeout(function(){
