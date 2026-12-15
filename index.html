@@ -16,8 +16,8 @@
 <style>
 :root{
   --black:#0a0a0b; --coal:#101012; --coal2:#161619;
-  --white:#f6f4ef; --muted:#aaa69c; --faint:#77736a;
-  --gold:#c8a24d; --gold-bright:#e9cd85; --gold-deep:#9a7a33;
+  --white:#f6f4ef; --muted:#c2beb2; --faint:#a3a094;
+  --gold:#c8a24d; --gold-bright:#e9cd85; --gold-deep:#7d6124;
   --line:rgba(246,244,239,.14); --line-soft:rgba(246,244,239,.08);
   --serif:"Cormorant Garamond",Georgia,serif;
   --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -551,6 +551,150 @@ footer{background:var(--black);overflow:hidden;
   .reveal{opacity:1;transform:none}
   .marquee-track{animation:none}
 }
+
+/* ---------- LEGIBILIDAD: todo el texto se lee completo, en toda la página ----------
+   Ninguna palabra se sale de la pantalla en el celular, los textos pequeños
+   suben de tamaño y contraste, y todo texto sobre fotografía lleva un fondo
+   oscuro suficiente detrás. */
+html,body{overflow-x:clip}
+body{font-size:17px;line-height:1.7}
+.hero-copy,.story-grid>*,.about-grid>*,.album-head>*,.sec-head>*,.lb-head>div,.plate .cap>span{min-width:0}
+h1,h2,h3,h4,p,strong,small,a,button,span{overflow-wrap:break-word}
+.btn{font-size:13px}
+.text-link{font-size:13px}
+.links a{font-size:13.5px}
+
+/* barra superior: legible también sobre fotos claras */
+.nav{background:linear-gradient(180deg,rgba(8,8,9,.8) 0%,rgba(8,8,9,.38) 62%,rgba(8,8,9,0) 100%)}
+.nav.scrolled{background:rgba(10,10,11,.95)}
+.brand .bname{font-size:15px;text-shadow:0 1px 14px rgba(0,0,0,.7)}
+.brand .bsub{font-size:9.5px;color:var(--gold-bright);text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.menu-btn{background:rgba(8,8,9,.5);backdrop-filter:blur(8px);border-color:rgba(246,244,239,.55)}
+@media(max-width:1020px){
+  .brand .bname{font-size:13.5px}
+  .brand .bsub{font-size:8.5px;letter-spacing:.24em}
+  .links a{font-size:clamp(34px,9.5vw,48px)}
+}
+
+/* portada */
+.hero h1 .outline{-webkit-text-stroke:1.5px rgba(246,244,239,.96)}
+.hero-lead{color:#d2cec1;font-size:clamp(17px,1.5vw,19px)}
+.hero-media::before{background:linear-gradient(90deg,var(--black) 0%,transparent 26%),
+  linear-gradient(0deg,rgba(10,10,11,.86) 0%,rgba(10,10,11,.34) 30%,transparent 48%),
+  linear-gradient(180deg,rgba(10,10,11,.55) 0%,transparent 24%)}
+.hero-caption{text-shadow:0 2px 20px rgba(0,0,0,.85)}
+.hero-caption small{font-size:11px}
+.hero-caption .go{font-size:11.5px;color:#e2ded2}
+.hero-stats .stat .lbl{font-size:11px;color:#b8b4a7}
+@media(max-width:980px){
+  .hero-media::before{background:linear-gradient(0deg,var(--black) 2%,rgba(10,10,11,.62) 30%,transparent 54%),
+    linear-gradient(180deg,rgba(10,10,11,.6) 0%,transparent 28%)}
+  .hero-eyebrow{font-size:11px;letter-spacing:.22em;gap:12px}
+  .hero-eyebrow::before{width:30px}
+  .hero h1 .l1>span,.hero h1 .l3>span{font-size:clamp(42px,12.4vw,76px)}
+  .hero h1 .serif-line{font-size:clamp(40px,11.6vw,72px);margin-left:8%}
+  .hero-lead{font-size:17px;max-width:38ch}
+  .hero-actions{gap:16px 22px}
+  .hero-stats{flex-wrap:wrap;gap:22px 32px}
+  .hero-stats .stat .num{font-size:32px}
+}
+@media(max-width:400px){
+  .btn{padding:15px 24px;letter-spacing:.11em}
+  .hero-copy{padding:0 18px 52px}
+}
+
+/* encabezados de sección y manifiesto */
+.sec-head .kicker{font-size:11.5px}
+.sec-head .lede{font-size:17px;color:#cbc7ba}
+.manifesto p{font-size:18px;color:#cbc7ba}
+.manifesto .sign-line{font-size:11.5px}
+@media(max-width:700px){
+  .sec-head h2{font-size:clamp(40px,11vw,56px)}
+  .sec-head .kicker{letter-spacing:.22em}
+  .manifesto .big{font-size:clamp(33px,9vw,44px)}
+  .manifesto p{font-size:17px}
+}
+
+/* obras destacadas */
+.plate::after{background:linear-gradient(0deg,rgba(8,8,9,.92) 0%,rgba(8,8,9,.38) 44%,transparent 64%)}
+.plate .cap{text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.plate .cap small{font-size:11px}
+@media(max-width:820px){
+  .plate .cap{display:block;padding:16px}
+  .plate .cap small{font-size:10.5px;letter-spacing:.15em}
+  .plate .cap strong{font-size:22px}
+  .plate .open-chip{position:absolute;top:14px;right:14px;width:40px;height:40px;
+    background:rgba(8,8,9,.5);backdrop-filter:blur(6px)}
+}
+
+/* álbumes y su interior */
+.album .acontent,.album .anum{text-shadow:0 2px 22px rgba(0,0,0,.75)}
+.album .adesc{color:#ede8da;font-size:16.5px}
+.album .acount{background:rgba(8,8,9,.66);font-size:11px}
+.album small{font-size:11.5px}
+@media(max-width:760px){
+  .album strong{font-size:clamp(38px,11vw,52px)}
+  .album small{letter-spacing:.2em}
+  .album .acount{font-size:10px;letter-spacing:.13em;padding:9px 13px}
+  .album .adesc{font-size:16px}
+  .album .ago{font-size:12px}
+}
+.album-head .adesc{color:#cbc7ba;font-size:17.5px}
+.album-head .kicker{font-size:11.5px}
+.album-head .ahead-count .lbl{font-size:11px;color:#b8b4a7}
+@media(max-width:640px){
+  .album-head h3{font-size:clamp(42px,11.5vw,58px)}
+  .album-head .adesc{font-size:16.5px}
+}
+.shot .cap strong{font-size:23px}
+.shot .cap small{font-size:10.5px}
+.gallery-note{font-size:14.5px;color:#b8b4a7}
+.next-album .ncount{font-size:14.5px;color:#cbc7ba}
+.next-album small{font-size:11px}
+@media(max-width:640px){
+  .next-album strong{font-size:27px}
+  .next-album .narr{width:48px;height:48px}
+  .shot .cap strong{font-size:18px}
+}
+
+/* mi historia */
+.story-copy>p{font-size:17.5px;color:#cbc7ba}
+.chapter-inner p{font-size:17px;color:#cbc7ba}
+.chapter-head .ch-kicker{font-size:10.5px;color:#b0aca0}
+.story-media figcaption{flex-wrap:wrap}
+.story-media figcaption span{font-size:11px}
+
+/* sobre mí (sección clara: texto más oscuro) */
+.about .sec-head .lede{color:#4f4c44}
+.about-copy p{color:#403d36;font-size:18px}
+.value span{color:#55524a;font-size:14px}
+.sign small{font-size:11px}
+
+/* servicios y proceso */
+.service::after{background:linear-gradient(0deg,rgba(8,8,9,.95) 6%,rgba(8,8,9,.42) 54%,rgba(8,8,9,.14) 80%)}
+.service .scontent{text-shadow:0 2px 20px rgba(0,0,0,.75)}
+.service p{color:#ede8da;font-size:16px}
+.service .sgo{font-size:12px;background:rgba(8,8,9,.35)}
+.step p{font-size:16px;color:#cbc7ba}
+@media(max-width:820px){.service h3{font-size:clamp(36px,10.5vw,48px)}}
+
+/* contacto y pie */
+.contact-bg img{filter:brightness(.42) saturate(.9)}
+.contact .kicker{font-size:11.5px}
+.contact h2{text-shadow:0 3px 30px rgba(0,0,0,.65)}
+.contact p{color:#f4efe0;font-size:18.5px;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.social{font-size:12.5px;background:rgba(8,8,9,.55)}
+@media(max-width:700px){
+  .contact h2{font-size:clamp(48px,13.5vw,74px)}
+  .contact p{font-size:17.5px}
+}
+.foot p{font-size:14.5px;color:#b0aca0}
+.foot nav .fhead{font-size:11px}
+.foot nav a{font-size:15px;color:#cbc7ba}
+.foot-giant{font-size:clamp(42px,11.6vw,176px)}
+.foot-base{font-size:13px;color:#b0aca0}
+.ig-float{font-size:13.5px}
+.lb-head .lb-cat{font-size:11px}
 </style>
 
 <header class="nav" id="nav">
